@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="ChairStack">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0C5157"/>
+      <stop offset=".55" stop-color="#063B40"/>
+      <stop offset="1" stop-color="#03171B"/>
+    </linearGradient>
+    <linearGradient id="top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C6FBEC"/>
+      <stop offset="1" stop-color="#5DEFC8"/>
+    </linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5DEFC8"/>
+      <stop offset="1" stop-color="#2ABF9F"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".82" cy=".08" r=".9">
+      <stop offset="0" stop-color="#5DEFC8" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#5DEFC8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="17" fill="url(#bg)"/>
+  <rect width="64" height="64" rx="17" fill="url(#glow)"/>
+  <rect x=".7" y=".7" width="62.6" height="62.6" rx="16.4" fill="none" stroke="#8DF3D6" stroke-opacity=".55" stroke-width="1.1"/>
+  <rect x="13" y="42" width="38" height="7.5" rx="3.75" fill="#2ABF9F" fill-opacity=".55"/>
+  <rect x="13" y="32.5" width="38" height="7.5" rx="3.75" fill="url(#mid)" fill-opacity=".85"/>
+  <rect x="13" y="17" width="38" height="13" rx="4.5" fill="url(#top)"/>
+  <path d="M21.6 23.6l4.2 4.3 8.2-9" fill="none" stroke="#04231F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M45.6 6.4l1.1 2.9 2.9 1.1-2.9 1.1-1.1 2.9-1.1-2.9-2.9-1.1 2.9-1.1z" fill="#E7B45C"/>
+</svg>
