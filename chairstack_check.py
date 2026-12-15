@@ -207,7 +207,9 @@ def main():
                 pick(k, v)
             r = read_result()
             tag = "%s/%s/%s" % (chairs, pain, stack)
-            check(2 <= len(r["names"]) <= 3, "picks 2-3: " + tag, str(r["names"]))
+            check(1 <= len(r["names"]) <= 3, "picks 1-3: " + tag, str(r["names"]))
+            if len(r["names"]) == 1:
+                check(any("One tool is the honest answer" in n for n in r["notes"]), "single-pick results explain themselves: " + tag)
             check(len(set(r["names"])) == len(r["names"]), "no duplicate picks: " + tag)
             check(all(n in price_by_name for n in r["names"]), "picks exist in data: " + tag)
             check(bool(r["total"].strip()), "total rendered: " + tag, r["total"] + r["totalSuffix"])

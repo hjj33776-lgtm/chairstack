@@ -53,8 +53,8 @@ const TOOLS = [
     id: "carestack", name: "CareStack", cat: "pms", mono: "CS",
     url: "https://carestack.com/", src: "https://carestack.com/pricing",
     priceKind: "published", priceLabel: "From $829/mo Essentials · $1,299 Intelligence", est: [829, 829], estNote: "Essentials tier",
-    priceNote: "Essentials starts at $829/month; Intelligence starts at $1,299/month and adds AI clinical notes, voice perio, AI X-rays and diagnosis. Custom plans are quoted.",
-    blurb: "One cloud platform that bundles scheduling, forms, payments, claims and reporting, with the vendor stating that no add-on modules are needed.",
+    priceNote: "Essentials starts at $829/month; Intelligence starts at $1,299/month and adds AI clinical notes, voice perio, and AI X-ray analysis and diagnosis support by Overjet. Custom plans are quoted.",
+    blurb: "One cloud platform for scheduling, forms, payments, claims and reporting. Optional suites (VoiceStack, CareRevenue) are sold separately and an implementation fee is possible.",
     best: "A practice with 4+ chairs that is tired of stitching five vendors together.",
     features: ["Multi-specialty scheduling", "Forms & kiosk", "Claims & ERA", "Payments", "Reporting", "AI X-rays (Overjet)"],
     caution: "The Essentials price is roughly four times a licence-based PM system. Worth it only if you actually cancel the bolt-ons it replaces.",
@@ -132,7 +132,7 @@ const TOOLS = [
     url: "https://flex.dental/", src: "https://flex.dental/pricing/",
     priceKind: "published", priceLabel: "$299–$599/mo per location", est: [314, 414], estNote: "$299 base · $399 with booking",
     priceNote: "Essentials $299, Growth $399, Ultimate $599 per location per month, plus a $15/mo Open Dental integration fee that Flex passes through at cost. Requires Open Dental.",
-    blurb: "The front desk layer built only for Open Dental: texts, forms, online booking, reviews and eligibility in one subscription.",
+    blurb: "A front desk layer built only for Open Dental: texts, forms, card-on-file booking and eligibility across three plans.",
     best: "An Open Dental practice that wants reminders, forms and booking without three vendors.",
     features: ["Confirmations & reminders", "Two-way texting", "Web forms", "Online booking", "Eligibility (Ultimate)"],
     caution: "Open Dental only. If you are on Dentrix or Eaglesoft, this is not an option at any price.",
@@ -183,7 +183,7 @@ const TOOLS = [
     tags: ["recall", "any-pms", "quote"]
   },
   {
-    id: "nexhealth", name: "NexHealth", cat: "desk", mono: "NX",
+    id: "nexhealth", name: "NexHealth", cat: "intake", mono: "NX",
     url: "https://www.nexhealth.com/", src: "https://www.nexhealth.com/pricing",
     priceKind: "quote", priceLabel: "Quote", est: null,
     priceNote: "No public price; the page collects a demo request. NexHealth advertises that it will buy out an existing vendor contract.",
@@ -302,7 +302,7 @@ const TOOLS = [
     blurb: "Chairside AI that highlights caries, bone loss and other findings on 2D radiographs as an assistive second read — visible to the patient, diagnosed by the dentist.",
     best: "A practice whose treatment plans stall because patients cannot see the problem.",
     features: ["FDA-cleared assistive detection", "Bitewing, periapical, panoramic", "40+ imaging integrations", "Patient-facing overlays"],
-    caution: "Assistive only: Pearl states it is not intended for use as a diagnostic device, and findings can be wrong. The ~$350/mo figure comes from one vendor case study, not a price list.",
+    caution: "Assistive only: Pearl's own FAQ says Second Opinion is not intended for use as a diagnostic device, and findings can be wrong. The ~$350/mo figure comes from one vendor case study, not a price list.",
     tags: ["ai-xray", "quote", "any-pms"]
   },
   {
@@ -399,8 +399,8 @@ const TOOLS = [
     id: "carecredit", name: "CareCredit", cat: "money", mono: "CC",
     url: "https://www.carecredit.com/providers/", src: "https://www.carecredit.com/providers/faq/",
     priceKind: "published", priceLabel: "No monthly fee · merchant fees from 1.9%", est: [0, 0],
-    priceNote: "No annual or monthly fee for providers. Merchant fees are tied to the promotional plan the patient picks and are advertised as low as 1.9%; longer 0% promotional plans cost the practice more. Patients get 6/12/18/24-month no-interest only if the balance is paid in full inside the window; otherwise interest is charged from the purchase date.", estNote: "no subscription",
-    blurb: "The financing card patients already recognise. CareCredit itself says it is accepted in about 80% of US dental practices.",
+    priceNote: "No annual or monthly fee for providers. Merchant fees are tied to the promotional plan the patient picks and are advertised as low as 1.9%; ask CareCredit for the fee at each term before you choose which promotions to offer. Patients get 6/12/18/24-month no-interest only if the balance is paid in full inside the window; otherwise standard account terms apply — see the card's Rates & Fees for the APR.", estNote: "no subscription",
+    blurb: "A dedicated health-and-wellness credit card patients can apply for at the desk; the practice pays no annual or monthly fee.",
     best: "A practice that wants the financing option patients recognise without a subscription.",
     features: ["No monthly fee", "6/12/18/24-month promotions", "Payment in two business days", "Non-recourse"],
     caution: "Your fee depends on which promotion the patient chooses, and patients pick the longest one. Ask for the fee at each term, not the 'as low as' rate.",
@@ -439,6 +439,8 @@ const CONTRACT = {
   practiceweb: "12-month initial price",
   tab32: "No contract",
   flex: "No long-term contract",
+  weave: "No long-term contract (annual discounts)",
+  solutionreach: "Yearly contract option",
   intakeq: "No contract",
   websched: "Month to month",
   nicejob: "No contract",
@@ -446,5 +448,5 @@ const CONTRACT = {
   mango: "Monthly or annual",
   sunbit: "No monthly commitment",
   carecredit: "No annual or monthly fee",
-  dentalintel: "Ask (annual auto-renew reported)"
+  dentalintel: "Ask the vendor"
 };

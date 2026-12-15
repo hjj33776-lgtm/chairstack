@@ -46,47 +46,58 @@
     const hasPms = stack !== "none";
     const od = stack === "opendental";
     const cloud = stack === "cloud";
+    const legacy = stack === "legacy";
 
     const add = (id, role, why, cost) => {
       if (!picks.some(p => p.id === id)) picks.push({ id, role, why, cost: cost || null });
     };
 
     if (!hasPms) {
-      if (group) add("carestack", "Base system", "At 11+ chairs the all-in-one maths work: one bill replaces PM, forms, payments and claims.");
-      else if (big) add("oryx", "Base system", "Cloud PM with engagement and eligibility included, and payments start 3 months after signup.");
+      if (pain === "cost") add("tab32", "Base system", "A complete browser PM for a flat $95 a month with unlimited providers — the lowest published base in this list.");
+      else if (group) add("carestack", "Base system", "At 11+ chairs the all-in-one maths work: one bill replaces PM, forms, payments and claims.");
+      else if (big) add("oryx", "Base system", "Cloud PM from $650/mo with engagement and eligibility included; payments start 3 months after signup.");
       else add("tab32", "Base system", "A complete browser PM for a flat $95 a month with unlimited providers — the lowest published base in this list.");
     }
 
     if (pain === "cost" && hasPms) {
-      add("tab32", "Replace the base", "Flat $95/mo, no per-provider pricing. For a 1–5 chair office the licence alone is often cheaper than the modules you rent today.");
-      add("intakeq", "Flat-price forms", "Branded forms, e-signature and a HIPAA BAA for $54.90 a month, billed flat instead of per module.");
+      add("tab32", "Replace the base", "Flat $95/mo, unlimited providers, no per-provider pricing. Whether it is cheaper depends on what you pay today — add up your licences and modules first.");
       notes.push("Switching PM systems also means migrating your data — Practice-Web publishes $1,195 for a conversion, and the downtime is real. Price that before you move.");
+      swap.push("practiceweb");
     }
 
     switch (pain) {
       case "phone":
-        if (!hasPms) add("weave", "Phones + texting", "A new practice needs a number anyway; $199 covers the phone, two-way texting and missed-call text.");
-        else if (small) add("weave", "Answer the phone", "$199 base plus the $149 Coordinate bundle gives reminders, forms and recall on top of the phone, and it works with Dentrix, Eaglesoft and the cloud PMs.");
-        else add("mango", "Answer the phone", "Premier at $219 adds call intelligence; the $419 AI Suite adds a 24/7 receptionist without touching your PM system.");
-        if (od) add("websched", "Book without a call", "Open Dental's own $75/mo module puts real slots on your website — no extra vendor, no extra BAA, no second login.");
-        else add("nexhealth", "Book without a call", "Real-time booking that writes into Dentrix, Eaglesoft, Curve, CareStack and Denticon — quote only, but it removes the “can I book?” calls.");
-        swap.push("arini", "annie");
+        add("weave", od ? "Answer the phone" : "Phones + missed calls",
+          "$199 covers the phone, two-way texting and missed-call text. " +
+          (od ? "It is the part Open Dental does not do — booking comes from Web Sched below."
+              : legacy ? "Add the $149 Coordinate bundle only if you also want its reminders and forms; booking comes from NexHealth below."
+                        : "Your cloud PM may already include reminders and booking, so start with the phone."));
+        if (od) add("websched", "Book without a call", "One $75/mo module (new-patient or existing-patient booking) puts real slots on your website — no extra vendor, no extra BAA. Both modules is $150.");
+        else if (legacy) add("nexhealth", "Book without a call", "Real-time booking that writes into Dentrix and Eaglesoft — quote only, but it removes the “can I book?” calls.");
+        else if (cloud) notes.push("Cloud PMs often include online booking already — check before you pay a second vendor for it.");
+        swap.push("mango", "arini");
         break;
       case "noshow":
-        if (od) add("flex", "Reminders + booking", "$299 covers confirmations, two-way texting and forms; $399 adds FlexSchedule, which refills cancellations from a waitlist.", [414, 414]);
-        else add("solutionreach", "Reminders + recall", "From $199 and works alongside Dentrix, Eaglesoft and cloud PMs; recall and the AI receptionist sit in the higher packages.");
-        if (od) add("websched", "Self-service booking", "$75 a month for new- and existing-patient booking; Web Sched Recall is another $75 if hygiene recall is the leak.");
-        else add("nexhealth", "Real-time booking", "Writes appointments straight into your PM system — worth a quote once reminders alone stop being enough.");
+        if (od) {
+          add("flex", "Reminders + texting", "$299 covers confirmations, two-way texting and web forms. Its booking (FlexSchedule) is a $399 tier, so pairing it with Web Sched below is cheaper.", [314, 314]);
+          add("websched", "Self-service booking", "$75 buys one booking module (new or existing patients); Web Sched Recall is another $75 if hygiene recall is the leak.");
+        } else {
+          add("solutionreach", "Reminders + recall", "From $199, with recall and the AI receptionist in higher packages — the page does not say which package holds recall, so ask.");
+          if (legacy) add("nexhealth", "Real-time booking", "Writes appointments straight into Dentrix or Eaglesoft — worth a quote once reminders alone stop being enough.");
+        }
         swap.push("revenuewell", "lighthouse");
         break;
       case "claims":
         if (!hasPms) {
-          add("tab32", "Base with claims built in", "tab32 files claims itself at $0.25 each and checks eligibility at $0.75, so a separate clearinghouse would be a second bill for the same job.");
+          if (small) add("tab32", "Base with claims built in", "tab32 files claims itself at $0.25 each and checks eligibility at $0.75, so a separate clearinghouse would be a second bill for the same job.");
+          else notes.push("The base system above already files claims; price its per-claim rate before adding a clearinghouse.");
           add("dentalintel", "Find the leaks", "Quote-only, but it shows which claims and unpaid balances are actually leaking. Ask for the per-location price in writing.");
-          notes.push("A cloud PM usually includes claims and eligibility already — check before adding ClaimConnect on top.");
         } else {
           add("dentalxchange", "Claims & eligibility", "$0.43 a claim, $25/mo attachments, $20/mo eligibility — the rates Practice-Web publishes for ClaimConnect.");
-          if (od) add("flex", "Eligibility inside Open Dental", "Only the $599 Ultimate tier injects eligibility back into Open Dental, so nobody retypes benefits.", [614, 614]);
+          if (od) {
+            add("flex", "Eligibility inside Open Dental", "Only the $599 Ultimate tier injects eligibility back into Open Dental, so nobody retypes benefits.", [614, 614]);
+            notes.push("Flex Ultimate already includes eligibility — skip ClaimConnect's $20/mo eligibility module and pay only its per-claim rate.");
+          }
           else add("dentalintel", "Find the leaks", "Quote-only, but it shows which claims and balances are actually leaking. Ask for the per-location price in writing.");
           if (cloud) notes.push("Cloud PMs often include claims and eligibility in the subscription — price ClaimConnect only for what yours does not cover.");
         }
@@ -94,18 +105,18 @@
         break;
       case "intake":
         if (od) {
-          add("flex", "Forms + check-in", "$299 covers smart web forms and self check-in, written straight back into Open Dental; $399 adds online booking.", [314, 314]);
-          add("websched", "Booking", "$75 a month puts new-patient and existing-patient slots on your website.");
+          add("flex", "Forms + check-in", "$299 covers smart web forms and self check-in, written straight back into Open Dental.", [314, 314]);
+          add("websched", "Booking", "One $75 module (new or existing patients) puts real slots on your website; both is $150.");
         } else {
-          add("intakeq", "Digital intake", "$54.90 for branded forms, e-signature and a HIPAA BAA — the cheapest BAA-included intake that is not a spreadsheet.");
-          add("nexhealth", "Booking", "Real-time booking into your existing PM system, so the form and the appointment live in one flow. Quote only.");
+          add("intakeq", "Digital intake", "$54.90 for branded forms, e-signature and a HIPAA BAA. Its $84.90 tier adds an appointment booking widget if you need booking too.");
+          if (!hasPms) notes.push("Your new PM may include digital intake; check before paying for a separate forms tool.");
         }
-        swap.push("jotform", "swell");
+        swap.push("jotform", "clara");
         break;
       case "growth":
         add("nicejob", "Reviews on autopilot", "$95/mo automates review requests after visits — the cheapest published reputation tool here that is not a quote.");
-        add("dentalintel", "Find the unscheduled treatment", "Quote-only, but it surfaces unscheduled treatment and recall gaps already sitting in your PMS — the cheapest growth is the work you have already sold.");
-        if (big) add("birdeye", "Reviews at scale", "Priced per location, so it only earns its place once you have several.");
+        add("dentalintel", "Find the unscheduled treatment", "Quote-only, but it surfaces unscheduled treatment and recall gaps already sitting in your PMS — the cheapest growth is work you have already sold.");
+
         swap.push("podium", "swell");
         break;
     }
@@ -127,8 +138,15 @@
       usage = true;
       notes.push("ClaimConnect bills per claim: $0.43 each. A 300-claim month is about $129, before attachments ($25/mo) and eligibility ($20/mo).");
     }
+    if (finalPicks.some(p => p.id === "solutionreach")) {
+      notes.push("Solutionreach's $199 is its entry package, and its page does not say which package includes recall — treat that figure as a floor and ask.");
+    }
+    if (finalPicks.some(p => p.id === "nexhealth") && cloud) {
+      notes.push("NexHealth lists CareStack, Curve and Denticon among its supported systems, but not Oryx or tab32 — confirm yours on its integration list before buying.");
+    }
     if (group) notes.push("At 11+ chairs ask every vendor for multi-location pricing; the figures shown are per-location list prices.");
     if (cloud) notes.push("Cloud PMs do not all integrate with the same tools, and some already include booking and forms. Check the system list on each card before you buy.");
+    if (finalPicks.length === 1) notes.push("One tool is the honest answer here — adding a second for the same job would just be another bill.");
     if (quoteCount) notes.push(quoteCount + " of these is " + (quoteCount === 1 ? "a quote" : "quotes") + ", so the total is a floor, not a final bill.");
     notes.push("Totals exclude tax, text message usage and implementation fees.");
 
@@ -156,7 +174,7 @@
     const head = '<div class="result-head"><div><h3>Your stack · ' +
       CHAIRS.find(c => c.id === chairs).label + " · " + PAINS.find(p => p.id === pain).label + '</h3>' +
       '<p>Each pick is here for one job. Prices are the vendors\' own, read 16 Dec 2026.</p></div>' +
-      '<div class="total"><span>' + ((r.quoteCount || r.usage) ? "Est. floor" : "Est. monthly") + '</span>' +
+      '<div class="total"><span>' + (state.stack === "none" ? ((r.quoteCount || r.usage) ? "Est. floor" : "Est. monthly") : ((r.quoteCount || r.usage) ? "Added · floor" : "Added monthly")) + '</span>' +
       (totalTxt ? "<b>" + totalTxt + "</b><i>/mo" + (r.usage ? " + usage" : "") + (r.quoteCount ? " · quote" : "") + "</i>"
                 : "<b>Quote</b><i>only</i>") +
       "</div></div>";
