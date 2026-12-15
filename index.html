@@ -75,24 +75,19 @@
             </div>
           </div>
 
-          <div class="mock" aria-label="Example stack: 3–5 chairs, phone pain, starting fresh">
-            <div class="mock-top"><b>Example stack</b><span class="mock-tag">3 clicks</span></div>
-            <div class="mock-row">
-              <span class="mock-mono" aria-hidden="true">T32</span>
-              <span class="mock-txt"><b>tab32 Alpine</b><i>Base system · unlimited providers</i></span>
-              <span class="mock-price">$95</span>
-            </div>
+          <div class="mock" aria-label="Example stack for 3–5 chairs on Open Dental, phone pain">
+            <div class="mock-top"><b>Example · 3–5 chairs · Open Dental</b><span class="mock-tag">3 clicks</span></div>
             <div class="mock-row">
               <span class="mock-mono" aria-hidden="true">WV</span>
               <span class="mock-txt"><b>Weave</b><i>Phones, texting, missed-call text</i></span>
               <span class="mock-price">$199</span>
             </div>
             <div class="mock-row">
-              <span class="mock-mono" aria-hidden="true">CY</span>
-              <span class="mock-txt"><b>Calendly</b><i>Booking link · 1 seat</i></span>
-              <span class="mock-price">$0–18</span>
+              <span class="mock-mono" aria-hidden="true">WS</span>
+              <span class="mock-txt"><b>Open Dental Web Sched</b><i>Online booking · per module</i></span>
+              <span class="mock-price">$75</span>
             </div>
-            <div class="mock-total"><span>Est. monthly</span><b>$294–312<i>/mo</i></b></div>
+            <div class="mock-total"><span>Est. monthly</span><b>$274<i>/mo</i></b></div>
           </div>
         </div>
       </div>
@@ -105,8 +100,8 @@
       <div class="sec-head">
         <div>
           <p class="sec-kicker">The picker</p>
-          <h2>Three questions. One stack. No demo calls.</h2>
-          <p class="sec-sub">The rules are boring on purpose: keep the system you have, then add the one tool that closes your biggest leak — and never a tool that cannot talk to your practice-management system.</p>
+          <h2>Three questions. One stack. Before you book a demo.</h2>
+          <p class="sec-sub">The rules are boring on purpose: keep the system you have, add the one tool that closes your biggest leak, and only suggest tools whose supported systems we can see on the vendor’s own page. Open Dental–only modules never appear for Dentrix, Eaglesoft or a cloud PM.</p>
         </div>
       </div>
 
@@ -114,15 +109,15 @@
         <div class="steps">
           <div class="step">
             <div class="step-head"><span class="step-n">1</span><b>Chairs</b><i>how big is the office</i></div>
-            <div class="opts" id="opt-chairs" role="group" aria-label="Chair count"></div>
+            <div class="opts" id="opt-chairs" role="radiogroup" aria-label="Chair count"></div>
           </div>
           <div class="step">
             <div class="step-head"><span class="step-n">2</span><b>What hurts</b><i>pick the loudest one</i></div>
-            <div class="opts" id="opt-pain" role="group" aria-label="Biggest problem"></div>
+            <div class="opts" id="opt-pain" role="radiogroup" aria-label="Biggest problem"></div>
           </div>
           <div class="step">
             <div class="step-head"><span class="step-n">3</span><b>What you run today</b><i>so we do not sell you a base twice</i></div>
-            <div class="opts" id="opt-stack" role="group" aria-label="Current practice management system"></div>
+            <div class="opts" id="opt-stack" role="radiogroup" aria-label="Current practice management system"></div>
           </div>
         </div>
         <div class="result" id="result" aria-live="polite"></div>
@@ -157,6 +152,7 @@
           <button class="chip" type="button" data-cat="billing" aria-pressed="false">Claims &amp; AI</button>
           <button class="chip" type="button" data-cat="reviews" aria-pressed="false">Reviews</button>
           <button class="chip" type="button" data-cat="money" aria-pressed="false">Money</button>
+          <button class="chip" type="button" id="pubonly" aria-pressed="false">Published price only</button>
         </div>
         <label class="sort">Sort
           <select id="sort">
@@ -178,14 +174,14 @@
         <div>
           <p class="sec-kicker">Price board</p>
           <h2>The whole list on one screen, quote-only included.</h2>
-          <p class="sec-sub">Same data as the cards, in the form you can paste into a budget meeting. Each price was read on the vendor's own pricing page on 16 December 2026; the column keeps the caveat that matters.</p>
+          <p class="sec-sub">Same data as the cards, in the form you can paste into a budget meeting. Each price was read on the vendor's own pricing page on 16 December 2026, every row links to that page, and the last column keeps the caveat that matters.</p>
         </div>
       </div>
       <div class="board">
         <div class="tbl-wrap">
           <table>
             <caption class="sr">Dental practice tools with published prices and terms, checked 16 December 2026</caption>
-            <thead><tr><th scope="col">Tool</th><th scope="col">Price type</th><th scope="col">Price</th><th scope="col">What the price includes — and what it does not</th></tr></thead>
+            <thead><tr><th scope="col">Tool</th><th scope="col">Price type</th><th scope="col">Price</th><th scope="col">Contract</th><th scope="col">What the price includes — and what it does not</th></tr></thead>
             <tbody id="board-body"></tbody>
           </table>
         </div>
@@ -214,22 +210,22 @@
         </div>
         <div class="pol">
           <b>No affiliate links</b>
-          <p>Outbound links are plain links. If a sponsor ever buys a slot, it is marked <b>Sponsored</b>, sits apart from the ranked list, and is not called a recommendation.</p>
+          <p>Outbound links are plain links. A sponsor buys placement in a box marked <b>Sponsored</b> — an advertisement, separate from the ranked list, never a picker result — and it never changes a price we publish.</p>
         </div>
       </div>
 
       <div class="faq">
         <details>
           <summary>How does the picker actually decide?</summary>
-          <div class="a">Two steps. First the base: if you already run a PM system, we keep it and never suggest a second one — except when “software costs too much” is your answer, where flat-price tab32 is worth pricing. If you run nothing, the base is chosen by chair count (tab32 for 1–5, Oryx for 6–10, CareStack for 11+). Second the leak: the tool that addresses the problem you picked, filtered for compatibility. Flex only works with Open Dental, so it never appears for Dentrix or Eaglesoft.</div>
+          <div class="a">Two steps. First the base: if you already run a PM system, we keep it and never suggest a second one — except when “software costs too much” is your answer, where flat-price tab32 is worth pricing. If you run nothing, the base is chosen by chair count (tab32 for 1–5, Oryx for 6–10, CareStack for 11+). Second the leak: the tool that addresses the problem you picked, filtered for compatibility. Flex and Open Dental Web Sched only work with Open Dental, so they never appear for Dentrix, Eaglesoft or a cloud system. For cloud PMs, integrations vary by vendor, so check the list on each card.</div>
         </details>
         <details>
           <summary>Why is a monthly total sometimes missing?</summary>
-          <div class="a">Because at least one pick has no published price. A “quote” cannot be added to a number honestly, so the total is shown as <b>+ quote</b> and the quote items are listed. Treat it as a floor for the budget, not a bill.</div>
+          <div class="a">Because at least one pick has no published price. A “quote” cannot be added to a number honestly, so the total is shown as <b>+ quote</b> and the quote items are listed. Treat it as a floor for the budget, not a bill. A total marked <b>+ usage</b> leaves per-claim or per-call charges outside the subscription — the note under the stack spells those out.</div>
         </details>
         <details>
           <summary>Are you paid by these vendors?</summary>
-          <div class="a">No. There are no affiliate links, no commissions and no paid rankings on this page. The only paid thing is the labelled sponsor slot at the bottom, which is empty at launch.</div>
+          <div class="a">No. There are no affiliate links, no commissions and no paid rankings on this page. The only paid thing is the labelled sponsor box at the bottom, which is an advertisement and is empty at launch.</div>
         </details>
         <details>
           <summary>Is this dental or legal advice?</summary>
@@ -251,10 +247,10 @@
           <div>
             <span class="badge-s">Sponsored · one slot per category</span>
             <h3>This is where a vendor can stand, clearly labelled.</h3>
-            <p>ChairStack is read by practice owners and office managers who are choosing software this month. A sponsor slot puts your tool at the top of its category with a plain “Sponsored” tag — never inside the picker's answers, never disguised as a review.</p>
+            <p>ChairStack is built for practice owners and office managers comparing software, not for people browsing. A sponsor slot is an advertisement: payment buys one card at the top of that category’s list, labelled <b>Sponsored</b> next to the tool’s name. It never enters the picker’s answers, never changes a rank, and never becomes a review we did not verify.</p>
             <ul>
-              <li>One sponsor per category, so the page stays a comparison, not an advert.</li>
-              <li>Launch rate $49/month (list $99). Cancel any time; no contract, no payment taken on this site.</li>
+              <li>One sponsor per category, so the page stays a comparison; the label ships with the card.</li>
+              <li>$49–$99/month per category, agreed in writing before anything is invoiced. No payment is taken on this site and there is no lock-in.</li>
               <li>We will not write or host a review we have not verified, and we will not hide a competitor's published price.</li>
             </ul>
           </div>
@@ -287,7 +283,7 @@
         </svg>
         <span><b>ChairStack</b><i>Pickteller Labs</i></span>
       </a>
-      <p class="foot-legal">An independent directory of dental practice software. Not affiliated with, endorsed by or paid by any vendor listed. Prices are as published on 2026-12-16 and change without notice. Nothing here is clinical, legal or financial advice.</p>
+      <p class="foot-legal">An independent directory of dental practice software. Not affiliated with or endorsed by any vendor listed. No vendor pays for a place in the picker or in the ranked list; the single sponsor box is labelled as an advertisement. Prices are as published on 2026-12-16 and change without notice. Nothing here is clinical, legal or financial advice.</p>
     </div>
 
     <nav class="pf-family" aria-label="Pickteller Labs tools">
@@ -333,6 +329,12 @@
       </a>
     </nav>
 
+    <div class="about">
+      <p><b>About ChairStack.</b> Built by Pickteller Labs, an independent software studio in Seoul, Republic of Korea. No vendor pays for a place in the picker or in the ranking. Prices are re-read and the date on every record moves with them.</p>
+      <p><b>Found a wrong price or a missing tool?</b> Tell us — it is the fastest way to get it fixed, and it needs no account.
+        <button class="linkbtn" type="button" id="price-mail">Report a price error</button></p>
+    </div>
+
     <div class="foot-base">
       <span>© 2026 Pickteller Labs · prices checked 2026-12-16</span>
       <span>No cookies, no analytics, no account · every calculation runs in your browser</span>
@@ -361,6 +363,13 @@
 <script src="assets/app.js"></script>
 <script>
 /* Sponsor enquiry: address assembled at click time so it is not sitting in the HTML as plain text. */
+function chairMail(subject, body) {
+  var to = 'hjj33776' + '@' + 'gmail' + '.com';
+  window.location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+}
+document.getElementById('price-mail').addEventListener('click', function () {
+  chairMail('ChairStack price correction', 'Hi Pickteller Labs,\n\nThis price looks wrong on ChairStack:\n\nTool:\nPage section (card / price board):\nThe price we show:\nThe price on the vendor page:\nVendor page URL:\nDate you checked it:\n\nThanks,\n');
+});
 document.getElementById('sponsor-mail').addEventListener('click', function () {
   var to = 'hjj33776' + '@' + 'gmail' + '.com';
   var subject = 'ChairStack sponsor slot - enquiry';

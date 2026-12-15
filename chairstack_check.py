@@ -186,6 +186,8 @@ def main():
               };
             }""")
 
+        check(page.locator('.opt[data-key="chairs"]').first.get_attribute("role") == "radio", "picker options expose radio semantics")
+        check(page.locator('#opt-chairs').get_attribute("role") == "radiogroup", "picker groups are radiogroups")
         r0 = read_result()
         check(r0["empty"], "picker starts with an instruction, not a fake result")
 
@@ -209,22 +211,29 @@ def main():
             check(len(set(r["names"])) == len(r["names"]), "no duplicate picks: " + tag)
             check(all(n in price_by_name for n in r["names"]), "picks exist in data: " + tag)
             check(bool(r["total"].strip()), "total rendered: " + tag, r["total"] + r["totalSuffix"])
-            # numeric total must equal the sum of the numeric pick estimates
-            ests = [price_by_name[n]["est"] for n in r["names"]]
-            nums = [e for e in ests if e]
-            if nums and r["total"].startswith("$"):
-                lo = sum(e[0] for e in nums)
-                hi = sum(e[1] for e in nums)
-                shown = re.findall(r"[\d,]+(?:\.\d+)?", r["total"])
-                try:
-                    shown_lo = float(shown[0].replace(",", ""))
-                    shown_hi = float(shown[-1].replace(",", ""))
-                    check(abs(shown_lo - lo) < 0.01 and abs(shown_hi - hi) < 0.01,
-                          "total = sum of pick estimates: " + tag, "%s vs %s-%s" % (r["total"], lo, hi))
-                except Exception as exc:  # noqa: BLE001
-                    bad("total parse: " + tag, str(exc) + " " + r["total"])
+            quotes = [n for n, pr in zip(r["names"], r["prices"]) if "Quote" in pr]
+            chips = page.evaluate("""() => document.querySelectorAll('#result .need').length""")
+            check(chips == len(quotes), "quote picks carry a needs-a-call chip: " + tag, "%d chips / %d quotes" % (chips, len(quotes)))
+            # the displayed total must equal the sum of the displayed pick prices
+            lows, highs, quote = [], [], 0
+            for pr in r["prices"]:
+                first = pr.split("/")[0]
+                found = re.findall(r"[\d,]+(?:\.\d+)?", first)
+                if "Quote" in pr or not found:
+                    quote += 1
+                    continue
+                vals = [float(x.replace(",", "")) for x in found]
+                lows.append(vals[0]); highs.append(vals[-1])
+            if lows:
+                lo, hi = sum(lows), sum(highs)
+                shown = [float(x.replace(",", "")) for x in re.findall(r"[\d,]+(?:\.\d+)?", r["total"])]
+                ok_total = shown and abs(shown[0] - lo) < 0.01 and abs(shown[-1] - hi) < 0.01
+                check(ok_total, "total = sum of pick prices: " + tag, "%s vs %.2f-%.2f" % (r["total"], lo, hi))
+            if quote:
+                check("quote" in (r["totalSuffix"] or "").lower() or r["total"].strip() == "Quote", "quote picks are flagged in the total: " + tag, r["total"] + " " + (r["totalSuffix"] or ""))
             if stack != "opendental":
-                check("Flex" not in r["names"], "no Open Dental-only tool off Open Dental: " + tag)
+                od_only = [n for n in r["names"] if n in ("Flex", "Open Dental Web Sched")]
+                check(not od_only, "no Open Dental-only tool off Open Dental: " + tag, str(od_only))
             if stack != "none" and pain != "cost":
                 pms = [n for n, c in zip(r["names"], r["cats"]) if c == "pms"]
                 check(not pms, "no second PM system when one is in place: " + tag, str(pms))
@@ -238,7 +247,9 @@ def main():
         page.locator("#picker").scroll_into_view_if_needed()
         page.screenshot(path=str(SHOTS / "picker-result.png"))
         r = read_result()
-        check(page.get_attribute('.opt[data-key="chairs"][data-val="3-5"]', "aria-pressed") == "true",
+        sel_bg = page.evaluate("""() => getComputedStyle(document.querySelector('.opt[data-key="chairs"][data-val="3-5"]')).backgroundColor""")
+        check(sel_bg not in ("rgba(0, 0, 0, 0)", "transparent", "rgb(251, 253, 252)"), "selected option is visibly marked", sel_bg)
+        check(page.get_attribute('.opt[data-key="chairs"][data-val="3-5"]', "aria-checked") == "true",
               "selected option is pressed (aria)")
         check(len(r["names"]) >= 2, "example stack renders after 3 clicks")
 
@@ -274,6 +285,14 @@ def main():
         check(first in price_by_name and price_by_name[first]["est"] is not None,
               "price sort puts a published-price tool first", first)
         page.select_option("#sort", "default")
+        page.click("#pubonly")
+        page.wait_for_timeout(120)
+        kinds = page.evaluate("""() => Array.from(document.querySelectorAll('#grid .card')).map(c => c.querySelector('.badge').textContent.trim())""")
+        check(all("Published" in k for k in kinds) and len(kinds) >= 10, "published-price-only filter works", "%d cards" % len(kinds))
+        page.click("#pubonly")
+        page.wait_for_timeout(80)
+        check(page.locator("#grid .card").count() == len(tools), "clearing the price filter restores all tools")
+        check(page.locator("#board-body a.psrc").count() == len(tools), "every price board row links its source")
 
         # ── D. card modal ───────────────────────────────────────────
         page.click('#grid .card[data-id="flex"] button[data-detail]')
@@ -282,6 +301,7 @@ def main():
         body = page.locator("#m-body").inner_text()
         check("Open Dental only" in body, "modal carries the compatibility caveat")
         check(page.locator('#m-body a[href="https://flex.dental/"]').count() == 1, "modal links the official site")
+        check(page.locator('#m-body a[target="_blank"]').first.get_attribute("rel") == "noopener", "noopener on outbound link")
         check(page.locator('#m-body a[target="_blank"][rel="noopener"]').count() >= 2, "outbound links use rel=noopener")
         check("2026-12-16" in body, "modal shows the checked date")
         page.screenshot(path=str(SHOTS / "modal.png"))
@@ -312,6 +332,10 @@ def main():
         board_txt = page.locator("#board-body").inner_text()
         check("Quote" in board_txt and "$199" in board_txt, "board mixes quotes and published figures")
         check(page.locator(".tboard-note").inner_text().find("Quote only") >= 0, "board explains what quote-only means")
+        check(page.locator(".board thead th").count() == 5, "board has five columns", str(page.locator(".board thead th").count()))
+        ctr = page.evaluate("""() => Array.from(document.querySelectorAll('#board-body tr')).map(r => r.children[3].textContent.trim())""")
+        check(all(len(c) > 2 for c in ctr), "every row states a contract position", str(ctr[:3]))
+        check(any("Ask the vendor" in c for c in ctr), "unknown contract terms say so instead of guessing")
 
         # ── G. policy / sponsor / footer ────────────────────────────
         body_txt = page.locator("body").inner_text()
@@ -319,6 +343,8 @@ def main():
         check("Sponsored" in body_txt, "sponsored label present")
         check("no sponsor has paid" in body_txt, "sponsor slot states nobody has paid")
         check("Not affiliated with" in body_txt, "non-affiliation statement present")
+        check("About ChairStack" in body_txt and "Seoul" in body_txt, "about block names the operator")
+        check(page.locator("#price-mail").count() == 1, "price-error path exists outside the sponsor box")
         fam = page.locator(".pf-family .pf-tool")
         check(fam.count() >= 10, "family bar lists the Pickteller tools", "%d" % fam.count())
         hrefs = page.evaluate("""() => Array.from(document.querySelectorAll('.pf-family .pf-tool')).map(a => a.getAttribute('href'))""")
@@ -361,11 +387,11 @@ def main():
     print("\n== ChairStack check ==")
     print("PASS %d" % len(PASS))
     for n, d in PASS:
-        print("  ✓ %s%s" % (n, (" — " + d) if d else ""))
+        print("  ✓ %s%s" % (n, (" — " + str(d)) if d else ""))
     if FAIL:
         print("\nFAIL %d" % len(FAIL))
         for n, d in FAIL:
-            print("  ✗ %s%s" % (n, (" — " + d) if d else ""))
+            print("  ✗ %s%s" % (n, (" — " + str(d)) if d else ""))
         return 1
     print("\nALL PASS")
     return 0

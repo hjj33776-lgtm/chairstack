@@ -33,7 +33,7 @@
 
   /* ───────────────────────── picker ───────────────────────── */
 
-  const state = { chairs: null, pain: null, stack: null, filter: "all", q: "", sort: "default" };
+  const state = { chairs: null, pain: null, stack: null, filter: "all", q: "", sort: "default", pubOnly: false };
   const compare = [];
 
   function recommend(chairs, pain, stack) {
@@ -45,9 +45,10 @@
     const group = chairs === "11+";
     const hasPms = stack !== "none";
     const od = stack === "opendental";
+    const cloud = stack === "cloud";
 
-    const add = (id, role, why) => {
-      if (!picks.some(p => p.id === id)) picks.push({ id, role, why });
+    const add = (id, role, why, cost) => {
+      if (!picks.some(p => p.id === id)) picks.push({ id, role, why, cost: cost || null });
     };
 
     if (!hasPms) {
@@ -58,8 +59,8 @@
 
     if (pain === "cost" && hasPms) {
       add("tab32", "Replace the base", "Flat $95/mo, no per-provider pricing. For a 1–5 chair office the licence alone is often cheaper than the modules you rent today.");
-      add("calendly", "Drop the booking module", "A free booking link can replace a $129/mo scheduling add-on if your patients only need a slot, not a full portal.");
-      notes.push("Price your claim volume before switching: tab32 charges $0.25 per claim on top of the subscription.");
+      add("intakeq", "Flat-price forms", "Branded forms, e-signature and a HIPAA BAA for $54.90 a month, billed flat instead of per module.");
+      notes.push("Switching PM systems also means migrating your data — Practice-Web publishes $1,195 for a conversion, and the downtime is real. Price that before you move.");
     }
 
     switch (pain) {
@@ -67,48 +68,72 @@
         if (!hasPms) add("weave", "Phones + texting", "A new practice needs a number anyway; $199 covers the phone, two-way texting and missed-call text.");
         else if (small) add("weave", "Answer the phone", "$199 base plus the $149 Coordinate bundle gives reminders, forms and recall on top of the phone, and it works with Dentrix, Eaglesoft and the cloud PMs.");
         else add("mango", "Answer the phone", "Premier at $219 adds call intelligence; the $419 AI Suite adds a 24/7 receptionist without touching your PM system.");
-        add("calendly", "Take bookings without a call", "A free booking link removes the easiest calls — the ones that only ever needed a slot.");
+        if (od) add("websched", "Book without a call", "Open Dental's own $75/mo module puts real slots on your website — no extra vendor, no extra BAA, no second login.");
+        else add("nexhealth", "Book without a call", "Real-time booking that writes into Dentrix, Eaglesoft, Curve, CareStack and Denticon — quote only, but it removes the “can I book?” calls.");
         swap.push("arini", "annie");
         break;
       case "noshow":
-        if (od) add("flex", "Reminders + booking", "Built only for Open Dental: $299 covers confirmations, two-way texting, forms and online booking in one line item.");
+        if (od) add("flex", "Reminders + booking", "$299 covers confirmations, two-way texting and forms; $399 adds FlexSchedule, which refills cancellations from a waitlist.", [414, 414]);
         else add("solutionreach", "Reminders + recall", "From $199 and works alongside Dentrix, Eaglesoft and cloud PMs; recall and the AI receptionist sit in the higher packages.");
-        add("calendly", "Let patients rebook themselves", "A booking link plus reminders is the cheapest way out of the phone-only rebooking loop.");
-        if (big) add("nexhealth", "Real-time booking", "Writes appointments straight into your existing PM system — worth a quote once you run 6+ chairs.");
+        if (od) add("websched", "Self-service booking", "$75 a month for new- and existing-patient booking; Web Sched Recall is another $75 if hygiene recall is the leak.");
+        else add("nexhealth", "Real-time booking", "Writes appointments straight into your PM system — worth a quote once reminders alone stop being enough.");
         swap.push("revenuewell", "lighthouse");
         break;
       case "claims":
-        add("dentalxchange", "Claims & eligibility", "$0.43 a claim, $25/mo attachments, $20/mo eligibility — the rates Practice-Web publishes for ClaimConnect.");
-        if (od) add("flex", "Eligibility inside Open Dental", "The Ultimate tier ($599) injects eligibility back into Open Dental so nobody retypes benefits.");
-        else add("dentalintel", "Find the leaks", "Quote-only, but it shows which claims and balances are actually leaking. Ask for the per-location price in writing.");
-        swap.push("revenuewell", "carestack");
+        if (!hasPms) {
+          add("tab32", "Base with claims built in", "tab32 files claims itself at $0.25 each and checks eligibility at $0.75, so a separate clearinghouse would be a second bill for the same job.");
+          add("dentalintel", "Find the leaks", "Quote-only, but it shows which claims and unpaid balances are actually leaking. Ask for the per-location price in writing.");
+          notes.push("A cloud PM usually includes claims and eligibility already — check before adding ClaimConnect on top.");
+        } else {
+          add("dentalxchange", "Claims & eligibility", "$0.43 a claim, $25/mo attachments, $20/mo eligibility — the rates Practice-Web publishes for ClaimConnect.");
+          if (od) add("flex", "Eligibility inside Open Dental", "Only the $599 Ultimate tier injects eligibility back into Open Dental, so nobody retypes benefits.", [614, 614]);
+          else add("dentalintel", "Find the leaks", "Quote-only, but it shows which claims and balances are actually leaking. Ask for the per-location price in writing.");
+          if (cloud) notes.push("Cloud PMs often include claims and eligibility in the subscription — price ClaimConnect only for what yours does not cover.");
+        }
+        swap.push("revenuewell");
         break;
       case "intake":
-        if (od) add("flex", "Forms + booking", "$299 covers smart web forms, self check-in and online booking, all written back into Open Dental.");
-        else add("intakeq", "Digital intake", "$54.90 for branded forms, e-signature and a HIPAA BAA — the cheapest BAA-included intake that is not a spreadsheet.");
-        add("jotform", "One-off forms", "If you need one medical-history form this week, Gold at $129/mo ($99 annual) is the cheapest HIPAA tier.");
-        swap.push("nexhealth", "jotform");
+        if (od) {
+          add("flex", "Forms + check-in", "$299 covers smart web forms and self check-in, written straight back into Open Dental; $399 adds online booking.", [314, 314]);
+          add("websched", "Booking", "$75 a month puts new-patient and existing-patient slots on your website.");
+        } else {
+          add("intakeq", "Digital intake", "$54.90 for branded forms, e-signature and a HIPAA BAA — the cheapest BAA-included intake that is not a spreadsheet.");
+          add("nexhealth", "Booking", "Real-time booking into your existing PM system, so the form and the appointment live in one flow. Quote only.");
+        }
+        swap.push("jotform", "swell");
         break;
       case "growth":
         add("nicejob", "Reviews on autopilot", "$95/mo automates review requests after visits — the cheapest published reputation tool here that is not a quote.");
-        add("pearl", "Show the problem", "AI overlays on X-rays lift case acceptance in Pearl's published case studies; budget around $350/mo on that basis.");
+        add("dentalintel", "Find the unscheduled treatment", "Quote-only, but it surfaces unscheduled treatment and recall gaps already sitting in your PMS — the cheapest growth is the work you have already sold.");
         if (big) add("birdeye", "Reviews at scale", "Priced per location, so it only earns its place once you have several.");
-        swap.push("podium", "birdeye");
+        swap.push("podium", "swell");
         break;
     }
 
     const finalPicks = picks.slice(0, 3);
-    const nums = finalPicks.map(p => byId[p.id].est).filter(e => Array.isArray(e));
+    const nums = finalPicks.map(p => p.cost || byId[p.id].est).filter(e => Array.isArray(e));
     const quoteCount = finalPicks.length - nums.length;
     let total = null;
     if (nums.length) {
       total = [nums.reduce((a, e) => a + e[0], 0), nums.reduce((a, e) => a + e[1], 0)];
     }
-    if (group) notes.push("At 11+ chairs ask every vendor for multi-location pricing; the figures shown are per-location list prices.");
-    if (quoteCount) notes.push(quoteCount + " of these is " + (quoteCount === 1 ? "a quote" : "quotes") + ", so the total is a floor, not a final bill.");
-    notes.push("Totals exclude tax, text usage and implementation fees.");
 
-    return { picks: finalPicks, total, quoteCount, notes, swap: swap.slice(0, 2) };
+    let usage = false;
+    if (finalPicks.some(p => p.id === "tab32")) {
+      usage = true;
+      notes.push("tab32 bills per claim on top of the subscription: $0.25 a claim, $0.50 with attachments, $0.75 per AI eligibility check. A 300-claim month with 300 checks is roughly $300 extra.");
+    }
+    if (finalPicks.some(p => p.id === "dentalxchange")) {
+      usage = true;
+      notes.push("ClaimConnect bills per claim: $0.43 each. A 300-claim month is about $129, before attachments ($25/mo) and eligibility ($20/mo).");
+    }
+    if (group) notes.push("At 11+ chairs ask every vendor for multi-location pricing; the figures shown are per-location list prices.");
+    if (cloud) notes.push("Cloud PMs do not all integrate with the same tools, and some already include booking and forms. Check the system list on each card before you buy.");
+    if (quoteCount) notes.push(quoteCount + " of these is " + (quoteCount === 1 ? "a quote" : "quotes") + ", so the total is a floor, not a final bill.");
+    notes.push("Totals exclude tax, text message usage and implementation fees.");
+
+    const swapOut = swap.filter(id => !finalPicks.some(p => p.id === id)).slice(0, 2);
+    return { picks: finalPicks, total, quoteCount, notes, swap: swapOut, usage };
   }
 
   function renderResult() {
@@ -132,7 +157,7 @@
       CHAIRS.find(c => c.id === chairs).label + " · " + PAINS.find(p => p.id === pain).label + '</h3>' +
       '<p>Each pick is here for one job. Prices are the vendors\' own, read 16 Dec 2026.</p></div>' +
       '<div class="total"><span>Est. monthly</span>' +
-      (totalTxt ? "<b>" + totalTxt + "</b><i>/mo" + (r.quoteCount ? " + quote" : "") + "</i>"
+      (totalTxt ? "<b>" + totalTxt + "</b><i>/mo" + (r.usage ? " + usage" : "") + (r.quoteCount ? " · quote" : "") + "</i>"
                 : "<b>Quote</b><i>only</i>") +
       "</div></div>";
 
@@ -142,9 +167,10 @@
         '<div class="pick-top"><span class="mono" data-cat="' + t.cat + '" aria-hidden="true">' + t.mono + "</span>" +
         '<div class="pick-name"><b>' + t.name + "</b><i>" + catLabel(t.cat) + "</i></div></div>" +
         '<span class="role">' + p.role + "</span>" +
+        (t.priceKind === "quote" ? '<span class="need">Needs a call for price</span>' : "") +
         "<p>" + p.why + "</p>" +
-        '<div class="pick-foot"><div class="pick-price">' + priceShort(t) +
-        "<small>" + (t.priceKind === "published" ? "vendor list price" : t.priceKind === "usage" ? "usage-based" : t.priceKind === "quote" ? "no public price" : "no monthly fee") + "</small></div>" +
+        '<div class="pick-foot"><div class="pick-price">' + (p.cost ? money(p.cost[0]) + "/mo" : priceShort(t)) +
+        "<small>" + (t.estNote || (t.priceKind === "published" ? "vendor list price" : t.priceKind === "usage" ? "usage-based" : t.priceKind === "quote" ? "no public price" : "no monthly fee")) + "</small></div>" +
         '<button class="more" type="button" data-detail="' + t.id + '">Details</button></div></article>';
     }).join("");
 
@@ -165,7 +191,7 @@
       const el = $("#" + wrapId);
       if (!el) return;
       el.innerHTML = list.map(o =>
-        '<button class="opt" type="button" data-key="' + key + '" data-val="' + o.id + '" aria-pressed="false">' +
+        '<button class="opt" type="button" role="radio" aria-checked="false" data-key="' + key + '" data-val="' + o.id + '">' +
         '<span class="tick" aria-hidden="true"></span><span class="opt-txt"><b>' + o.label + "</b><i>" + o.note + "</i></span></button>"
       ).join("");
     };
@@ -176,7 +202,7 @@
 
   function setOption(key, val) {
     state[key] = state[key] === val ? null : val;
-    $$('.opt[data-key="' + key + '"]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.val === state[key])));
+    $$('.opt[data-key="' + key + '"]').forEach(b => b.setAttribute("aria-checked", String(b.dataset.val === state[key])));
     renderResult();
   }
 
@@ -189,6 +215,7 @@
     let list = TOOLS.filter(t => {
       const catOk = state.filter === "all" || t.cat === state.filter;
       if (!catOk) return false;
+      if (state.pubOnly && t.priceKind !== "published") return false;
       if (!q) return true;
       return (t.name + " " + t.blurb + " " + t.features.join(" ") + " " + catLabel(t.cat) + " " + t.tags.join(" ")).toLowerCase().includes(q);
     });
@@ -202,7 +229,7 @@
       list = list.slice().sort((a, b) => a.name.localeCompare(b.name));
     }
 
-    $("#count").textContent = list.length + " of " + TOOLS.length + " tools" + (state.filter === "all" ? "" : " · " + catLabel(state.filter));
+    $("#count").textContent = list.length + " of " + TOOLS.length + " tools" + (state.filter === "all" ? "" : " · " + catLabel(state.filter)) + (state.pubOnly ? " · published prices only" : "");
 
     if (!list.length) {
       grid.innerHTML = '<div class="empty-note">No tool matches that. Try “claims”, “forms” or clear the filter.</div>';
@@ -233,7 +260,8 @@
     body.innerHTML = list.map(t =>
       '<tr><td class="name"><b>' + t.name + "</b><i>" + catShort(t.cat) + "</i></td>" +
       "<td>" + kindBadge(t) + "</td>" +
-      '<td class="price"><b>' + t.priceLabel + "</b></td>" +
+      '<td class="price"><b>' + t.priceLabel + '</b><a class="psrc" href="' + t.src + '" target="_blank" rel="noopener">source ↗</a></td>' +
+      '<td class="ctr">' + (typeof CONTRACT !== "undefined" && CONTRACT[t.id] ? CONTRACT[t.id] : "Ask the vendor") + '</td>' +
       '<td class="why">' + t.priceNote + '</td></tr>'
     ).join("");
   }
@@ -337,7 +365,8 @@
       if (!chairs || !pain || !stack) return;
       const r = recommend(chairs, pain, stack);
       const lines = r.picks.map(p => "- " + byId[p.id].name + " (" + p.role + "): " + priceShort(byId[p.id]));
-      const txt = "ChairStack stack — " + CHAIRS.find(c => c.id === chairs).label + ", " + PAINS.find(p => p.id === pain).label + ", " + STACKS.find(s => s.id === stack).label + "\n" + lines.join("\n") + (r.total ? "\nEst. " + money(r.total[0]) + (r.total[0] !== r.total[1] ? "–" + money(r.total[1]) : "") + "/mo" : "");
+      const txt = "ChairStack stack — " + CHAIRS.find(c => c.id === chairs).label + ", " + PAINS.find(p => p.id === pain).label + ", " + STACKS.find(s => s.id === stack).label + "\n" + lines.join("\n") + (r.total ? "\nEst. " + money(r.total[0]) + (r.total[0] !== r.total[1] ? "–" + money(r.total[1]) : "") + "/mo" : "") +
+        "\n\nAsk each vendor for, in writing: the full monthly price, implementation and setup fees, contract length and auto-renewal notice, and any per-claim, per-text or per-minute charges.";
       const btn = e.target;
       const done = () => { const o = btn.textContent; btn.textContent = "Copied"; setTimeout(() => { btn.textContent = o; }, 1600); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, done);
@@ -347,13 +376,13 @@
     if (e.target.id === "example") {
       e.preventDefault();
       state.chairs = null; state.pain = null; state.stack = null;
-      setOption("chairs", "3-5"); setOption("pain", "phone"); setOption("stack", "legacy");
+      setOption("chairs", "3-5"); setOption("pain", "phone"); setOption("stack", "opendental");
       $("#picker").scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
     if (e.target.closest("[data-reset]")) {
       state.chairs = null; state.pain = null; state.stack = null;
-      $$(".opt").forEach(b => b.setAttribute("aria-pressed", "false"));
+      $$(".opt").forEach(b => b.setAttribute("aria-checked", "false"));
       renderResult();
       return;
     }
@@ -365,6 +394,13 @@
 
   document.addEventListener("change", e => {
     if (e.target.id === "sort") { state.sort = e.target.value; renderDirectory(); }
+  });
+
+  const pubChip = document.getElementById("pubonly");
+  if (pubChip) pubChip.addEventListener("click", () => {
+    state.pubOnly = !state.pubOnly;
+    pubChip.setAttribute("aria-pressed", String(state.pubOnly));
+    renderDirectory();
   });
 
   $$(".chip[data-cat]").forEach(chip => {
