@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://hjj33776-lgtm.github.io/chairstack/sitemap.xml
+Sitemap: https://chairstack.pickteller.com/sitemap.xml

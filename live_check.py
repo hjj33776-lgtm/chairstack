@@ -17,7 +17,7 @@ os.environ.setdefault("LD_LIBRARY_PATH",
 os.environ.setdefault("TMPDIR", "/workspace/tmp/pw")
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-URL = sys.argv[1] if len(sys.argv) > 1 else "https://hjj33776-lgtm.github.io/chairstack/"
+URL = sys.argv[1] if len(sys.argv) > 1 else "https://chairstack.pickteller.com/"
 SHOTS = pathlib.Path(__file__).resolve().parent / "screenshots"
 SHOTS.mkdir(exist_ok=True)
 WIDTHS = [360, 390, 412, 1440]
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("requestfailed", lambda r: failed.append(r.url))
-    page.on("request", lambda r: external.append(r.url) if not r.url.startswith(URL.rstrip("/")) and "hjj33776-lgtm.github.io/chairstack" not in r.url else None)
+    page.on("request", lambda r: external.append(r.url) if not r.url.startswith(URL.rstrip("/")) and "hjj33776-lgtm.github.io/chairstack" not in r.url and "chairstack.pickteller.com" not in r.url else None)
 
     resp = page.goto(URL, wait_until="networkidle")
     page.wait_for_timeout(500)

@@ -2,7 +2,7 @@
 
 A 3-click picker and price directory for dental practice software — built as a static site (no build step, no backend, no cookies).
 
-**Live:** https://hjj33776-lgtm.github.io/chairstack/
+**Live:** https://chairstack.pickteller.com/
 **Owner:** Pickteller Labs (김형중)
 
 ## What it does
