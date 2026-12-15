@@ -208,7 +208,7 @@ const TOOLS = [
   {
     id: "mango", name: "Mango Voice", cat: "voice", mono: "MV",
     url: "https://www.mangovoice.com/", src: "https://www.mangovoice.com/pricing/",
-    priceKind: "published", priceLabel: "$119–$419/mo", est: [119, 419], estNote: "Phone tier",
+    priceKind: "published", priceLabel: "From $119/mo · $419 AI tier", est: [119, 419], estNote: "1–3 location slider",
     priceNote: "Phone Suite $119/mo, Premier $219/mo (adds Mango AI), AI Suite $419/mo (adds Margo, a 24/7 AI receptionist). Prices for 1–3 locations on the page's slider; a one-time implementation fee applies and free phones come with annual billing.",
     blurb: "A dental-specific phone system that escalates from plain phones to AI call intelligence to a 24/7 AI receptionist.",
     best: "A practice that wants call analytics and a fallback AI answerer without changing its PMS.",

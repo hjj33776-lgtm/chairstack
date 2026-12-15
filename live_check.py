@@ -68,7 +68,7 @@ with sync_playwright() as p:
     check(page.locator("#board-body tr").count() == page.locator("#grid .card").count(), "board rows match cards")
 
     # picker on the live copy
-    for k, v in (("chairs", "3-5"), ("pain", "phone"), ("stack", "legacy")):
+    for k, v in (("chairs", "3-5"), ("pain", "phone"), ("stack", "opendental")):
         page.click('.opt[data-key="%s"][data-val="%s"]' % (k, v))
     page.wait_for_timeout(250)
     names = page.evaluate("() => Array.from(document.querySelectorAll('.pick-name b')).map(e=>e.textContent)")

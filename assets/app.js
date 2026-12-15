@@ -156,7 +156,7 @@
     const head = '<div class="result-head"><div><h3>Your stack · ' +
       CHAIRS.find(c => c.id === chairs).label + " · " + PAINS.find(p => p.id === pain).label + '</h3>' +
       '<p>Each pick is here for one job. Prices are the vendors\' own, read 16 Dec 2026.</p></div>' +
-      '<div class="total"><span>Est. monthly</span>' +
+      '<div class="total"><span>' + ((r.quoteCount || r.usage) ? "Est. floor" : "Est. monthly") + '</span>' +
       (totalTxt ? "<b>" + totalTxt + "</b><i>/mo" + (r.usage ? " + usage" : "") + (r.quoteCount ? " · quote" : "") + "</i>"
                 : "<b>Quote</b><i>only</i>") +
       "</div></div>";
