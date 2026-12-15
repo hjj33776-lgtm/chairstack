@@ -24,6 +24,20 @@ WIDTHS = [360, 390, 412, 1440]
 fails = []
 
 
+def goto_retry(pg, url, tries=3):
+    """새 인증서 발급 직후 GitHub 엣지가 간헐적으로 TLS 오류를 돌려줄 때 재시도."""
+    last = None
+    for _ in range(tries):
+        try:
+            return pg.goto(url, wait_until="networkidle")
+        except Exception as e:  # noqa: BLE001
+            last = e
+            if "ERR_SSL_PROTOCOL_ERROR" not in str(e) and "ERR_CONNECTION" not in str(e):
+                raise
+            pg.wait_for_timeout(1500)
+    raise last
+
+
 def check(cond, name, detail=""):
     print(("  OK   " if cond else "  FAIL ") + name + ((" — " + str(detail)) if detail else ""))
     if not cond:
@@ -54,7 +68,7 @@ with sync_playwright() as p:
     page.on("requestfailed", lambda r: failed.append(r.url))
     page.on("request", lambda r: external.append(r.url) if not r.url.startswith(URL.rstrip("/")) and "hjj33776-lgtm.github.io/chairstack" not in r.url and "chairstack.pickteller.com" not in r.url else None)
 
-    resp = page.goto(URL, wait_until="networkidle")
+    resp = goto_retry(page, URL)
     page.wait_for_timeout(500)
     check(resp and resp.status == 200, "live page HTTP 200", resp.status if resp else "no response")
     check(not errors, "no console errors", errors[:3])
@@ -88,7 +102,7 @@ with sync_playwright() as p:
 
     for w in WIDTHS:
         pg = browser.new_page(viewport={"width": w, "height": 880}, device_scale_factor=2)
-        pg.goto(URL, wait_until="networkidle")
+        goto_retry(pg, URL)
         pg.wait_for_timeout(300)
         m = pg.evaluate(OVERFLOW)
         check(m["sw"] <= m["vw"] + 1 and not m["bad"], "no overflow at %dpx" % w,
