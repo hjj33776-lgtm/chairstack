@@ -358,7 +358,7 @@ footer{margin-top:56px;background:linear-gradient(158deg,#0B2F33 0%,#041619 70%,
 .foot-brand b{display:block;color:#fff;font-size:16px;letter-spacing:-.03em}
 .foot-brand i{font-style:normal;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#7FA6A1}
 .foot-legal{font-size:11.5px;color:#7FA6A1;max-width:52ch;line-height:1.6}
-.pf-family{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:26px}
+.pf-family{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin-top:26px}
 .pf-tool{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:12px;border-radius:14px;
   background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);color:#C7DED9;transition:.18s}
 .pf-tool:hover{background:rgba(255,255,255,.09);border-color:rgba(94,239,200,.3);transform:translateY(-2px)}
