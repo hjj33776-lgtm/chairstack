@@ -255,10 +255,18 @@ h2{font-size:clamp(24px,2.7vw,33px);letter-spacing:-.04em}
 .board{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
 .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 table{width:100%;border-collapse:collapse;min-width:860px}
-thead th:first-child,tbody td:first-child{width:212px}
-thead th:nth-child(2),tbody td:nth-child(2){width:124px}
-tbody td:nth-child(3){width:230px}
-tbody td:nth-child(4){width:150px}
+/* 1000px 이상: 열 폭 고정표로 바꿔 표가 컨테이너를 넘지 않게 한다(2026-12-16) */
+@media (min-width:1000px){
+  #prices table{table-layout:fixed}
+  #prices thead th:nth-child(1){width:16%}
+  #prices thead th:nth-child(2){width:14%}
+  #prices thead th:nth-child(3){width:30%}
+  #prices thead th:nth-child(4){width:12%}
+  #prices thead th:nth-child(5){width:28%}
+  #prices thead th{white-space:normal}
+  #prices tbody td{overflow-wrap:anywhere}
+  #prices td.price b,#prices td.price .psrc{white-space:normal}
+}
 td.ctr{font-size:12px;color:var(--body)}
 thead th{position:sticky;top:0;background:#F7FCFA;text-align:left;font-size:10.5px;font-weight:800;
   letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
